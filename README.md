@@ -1,3 +1,13 @@
+---
+title: Real-Time Voice Research Agent
+emoji: 🎙️
+colorFrom: blue
+colorTo: purple
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 🎙️ Real-Time Voice Research Agent
 
 A **real-time, talk-to-it voice agent** built with **Google ADK** and the **Gemini Live API**, served over **FastAPI + WebSockets**. You speak, it speaks back — with natural **barge-in** (interrupt it mid-sentence). When you ask something that needs current information, it calls a **deep-research tool** (a LangChain *deepagents* agent that plans and runs multiple web searches) and narrates the answer conversationally.
