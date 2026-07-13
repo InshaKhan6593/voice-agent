@@ -6,12 +6,14 @@ const INPUT_SAMPLE_RATE = 16000;
 const OUTPUT_SAMPLE_RATE = 24000;
 
 const talkBtn = document.getElementById("talk");
+const talkLabel = document.getElementById("talk-label");
 const statusEl = document.getElementById("status");
+const voiceAgentOrigin = globalThis.VOICE_AGENT_ORIGIN || location.origin;
 
 // If the page and script are out of sync (stale cache), fail loudly.
-if (!talkBtn || !statusEl) {
+if (!talkBtn || !talkLabel || !statusEl) {
   console.error(
-    "Voice agent: expected #talk and #status elements are missing — " +
+    "Voice agent: expected voice controls are missing — " +
       "you're likely on a stale cached page. Hard-reload (Cmd/Ctrl+Shift+R)."
   );
 }
@@ -61,12 +63,13 @@ function arrayBufferToBase64(buffer) {
 
 async function start() {
   active = true;
-  talkBtn.textContent = "Stop";
+  talkLabel.textContent = "Stop";
   setStatus("connecting…", false);
 
   const userId = Math.random().toString(36).slice(2);
-  const proto = location.protocol === "https:" ? "wss" : "ws";
-  ws = new WebSocket(`${proto}://${location.host}/ws/${userId}`);
+  const backendUrl = new URL(voiceAgentOrigin);
+  const proto = backendUrl.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${proto}://${backendUrl.host}/ws/${userId}`);
 
   ws.onopen = async () => {
     await setupAudio();
@@ -124,7 +127,7 @@ function teardown() {
   playbackContext?.close();
   recorderNode = playerNode = micContext = playbackContext = mediaStream = null;
   active = false;
-  talkBtn.textContent = "Start talking";
+  talkLabel.textContent = "Begin";
 }
 
 function stop() {
